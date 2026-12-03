@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { validar } from "./validar.js";
+
 const TIPOS = [
   "Congresso",
   "Workshop",
@@ -9,37 +12,28 @@ const TIPOS = [
 
 const FORMATO_DATA = /^\d{2}\/\d{2}\/\d{4}$/;
 
-function texto(valor) {
-  return typeof valor === "string" ? valor.trim() : "";
-}
+export const esquemaEvento = z.object({
+  titulo: z
+    .string({ error: "obrigatório, com pelo menos 3 caracteres" })
+    .trim()
+    .min(3, "obrigatório, com pelo menos 3 caracteres"),
+  tipo: z.enum(TIPOS, { error: `deve ser um destes: ${TIPOS.join(", ")}` }),
+  data: z
+    .string({ error: "obrigatória, no formato dd/mm/aaaa" })
+    .trim()
+    .regex(FORMATO_DATA, "obrigatória, no formato dd/mm/aaaa"),
+  local: z.string({ error: "obrigatório" }).trim().min(1, "obrigatório"),
+  vagas: z
+    .number({ error: "número inteiro maior que zero" })
+    .int("número inteiro maior que zero")
+    .min(1, "número inteiro maior que zero"),
+  descricao: z
+    .string({ error: "opcional; se enviada, deve ser um texto" })
+    .trim()
+    .nullish()
+    .transform((texto) => texto || null),
+});
 
 export function validarEvento(corpo) {
-  const erros = [];
-
-  const dados = {
-    titulo: texto(corpo?.titulo),
-    tipo: texto(corpo?.tipo),
-    data: texto(corpo?.data),
-    local: texto(corpo?.local),
-    vagas: corpo?.vagas,
-    descricao: texto(corpo?.descricao) || null,
-  };
-
-  if (dados.titulo.length < 3) {
-    erros.push("titulo: obrigatório, com pelo menos 3 caracteres");
-  }
-  if (!TIPOS.includes(dados.tipo)) {
-    erros.push(`tipo: deve ser um destes: ${TIPOS.join(", ")}`);
-  }
-  if (!FORMATO_DATA.test(dados.data)) {
-    erros.push("data: obrigatória, no formato dd/mm/aaaa");
-  }
-  if (dados.local === "") {
-    erros.push("local: obrigatório");
-  }
-  if (!Number.isInteger(dados.vagas) || dados.vagas < 1) {
-    erros.push("vagas: número inteiro maior que zero");
-  }
-
-  return { erros, dados };
+  return validar(esquemaEvento, corpo);
 }
