@@ -22,3 +22,17 @@ export async function criarInscricao(eventoId, dados) {
     throw erro;
   }
 }
+
+export async function listarInscricoes(eventoId) {
+  if (!Number.isInteger(eventoId)) return null;
+  const evento = await prisma.evento.findUnique({
+    where: { id: eventoId },
+    select: { id: true },
+  });
+  if (!evento) return null;
+  return await prisma.inscricao.findMany({
+    where: { eventoId },
+    select: { id: true, nome: true, criadaEm: true },
+    orderBy: [{ criadaEm: "asc" }, { id: "asc" }],
+  });
+}
