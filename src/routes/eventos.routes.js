@@ -3,6 +3,8 @@ import {
   listarEventos,
   buscarEventoPorId,
   criarEvento,
+  atualizarEvento,
+  excluirEvento,
 } from "../data/eventos.js";
 import { validarEvento } from "../validacao/evento.js";
 
@@ -41,6 +43,39 @@ router.post("/", async (req, res) => {
   try {
     const evento = await criarEvento(dados);
     res.status(201).json(evento);
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: "Erro ao acessar o banco de dados" });
+  }
+});
+
+router.put("/:id", async (req, res) => {
+  const { erros, dados } = validarEvento(req.body);
+  if (erros.length > 0) {
+    return res
+      .status(400)
+      .json({ erro: "Dados inválidos", detalhes: erros });
+  }
+  try {
+    const id = Number(req.params.id);
+    const evento = await atualizarEvento(id, dados);
+    if (!evento) {
+      return res.status(404).json({ erro: "Evento não encontrado" });
+    }
+    res.json(evento);
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: "Erro ao acessar o banco de dados" });
+  }
+});
+
+router.delete("/:id", async (req, res) => {
+  try {
+    const evento = await excluirEvento(Number(req.params.id));
+    if (!evento) {
+      return res.status(404).json({ erro: "Evento não encontrado" });
+    }
+    res.status(204).end();
   } catch (erro) {
     console.error(erro);
     res.status(500).json({ erro: "Erro ao acessar o banco de dados" });

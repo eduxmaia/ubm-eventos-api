@@ -17,3 +17,23 @@ export async function buscarEventoPorId(id) {
 export async function criarEvento(dados) {
   return prisma.evento.create({ data: dados });
 }
+
+export async function atualizarEvento(id, dados) {
+  if (!Number.isInteger(id)) return null;
+  try {
+    return await prisma.evento.update({ where: { id }, data: dados });
+  } catch (erro) {
+    if (erro.code === "P2025") return null;
+    throw erro;
+  }
+}
+
+export async function excluirEvento(id) {
+  if (!Number.isInteger(id)) return null;
+  try {
+    return await prisma.evento.delete({ where: { id } });
+  } catch (erro) {
+    if (erro.code === "P2025") return null;
+    throw erro;
+  }
+}
