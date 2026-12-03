@@ -4,7 +4,14 @@ import { eventos } from "../data/eventos.js";
 const router = Router();
 
 router.get("/", (req, res) => {
-  res.json(eventos);
+  const q = (req.query.q ?? "").toLowerCase();
+
+  if (q === "") {
+    return res.json(eventos);
+  }
+
+  const filtrados = eventos.filter((e) => e.titulo.toLowerCase().includes(q));
+  res.json(filtrados);
 });
 
 router.get("/:id", (req, res) => {
