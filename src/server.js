@@ -1,8 +1,11 @@
 import express from "express";
+import cors from "cors";
 import eventosRoutes from "./routes/eventos.routes.js";
 
 const app = express();
 const PORTA = 3001;
+
+app.use(cors());
 
 app.get("/", (req, res) => {
   res.json({ mensagem: "UBM Eventos API no ar" });
