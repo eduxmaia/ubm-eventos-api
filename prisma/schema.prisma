@@ -1,0 +1,16 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Evento {
+  id     Int    @id @default(autoincrement())
+  titulo String
+  tipo   String
+  data   String
+  local  String
+  vagas  Int
+}

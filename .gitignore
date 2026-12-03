@@ -1,3 +1,5 @@
 node_modules
 .env
 a_fazer_front_end/
+
+/src/generated/prisma
