@@ -13,4 +13,5 @@ model Evento {
   data   String
   local  String
   vagas  Int
+  descricao String?
 }
