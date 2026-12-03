@@ -13,3 +13,7 @@ export async function buscarEventoPorId(id) {
   if (!Number.isInteger(id)) return null;
   return prisma.evento.findUnique({ where: { id } });
 }
+
+export async function criarEvento(dados) {
+  return prisma.evento.create({ data: dados });
+}

@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { listarEventos, buscarEventoPorId } from "../data/eventos.js";
+import {
+  listarEventos,
+  buscarEventoPorId,
+  criarEvento,
+} from "../data/eventos.js";
+import { validarEvento } from "../validacao/evento.js";
 
 const router = Router();
 
@@ -20,6 +25,22 @@ router.get("/:id", async (req, res) => {
       return res.status(404).json({ erro: "Evento não encontrado" });
     }
     res.json(evento);
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: "Erro ao acessar o banco de dados" });
+  }
+});
+
+router.post("/", async (req, res) => {
+  const { erros, dados } = validarEvento(req.body);
+  if (erros.length > 0) {
+    return res
+      .status(400)
+      .json({ erro: "Dados inválidos", detalhes: erros });
+  }
+  try {
+    const evento = await criarEvento(dados);
+    res.status(201).json(evento);
   } catch (erro) {
     console.error(erro);
     res.status(500).json({ erro: "Erro ao acessar o banco de dados" });

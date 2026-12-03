@@ -6,6 +6,7 @@ const app = express();
 const PORTA = 3001;
 
 app.use(cors());
+app.use(express.json());
 
 app.get("/", (req, res) => {
   res.json({ mensagem: "UBM Eventos API no ar" });
