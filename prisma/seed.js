@@ -1,3 +1,4 @@
+import bcrypt from "bcrypt";
 import { prisma } from "../src/data/prisma.js";
 
 const eventos = [
@@ -63,13 +64,29 @@ const inscricoes = [
   { nome: "Carla Mendes", email: "carla.mendes@exemplo.com", eventoId: 2 },
 ];
 
+const usuarios = [
+  {
+    nome: "Administração UBM Eventos",
+    email: "admin@exemplo.com",
+    senha: "admin123",
+    perfil: "ADMIN",
+  },
+  { nome: "Ana Souza", email: "ana.souza@exemplo.com", senha: "aluno123" },
+  { nome: "Bruno Lima", email: "bruno.lima@exemplo.com", senha: "aluno123" },
+  { nome: "Carla Mendes", email: "carla.mendes@exemplo.com", senha: "aluno123" },
+];
+
 async function main() {
   await prisma.$executeRaw`
-    TRUNCATE TABLE "Inscricao", "Evento" RESTART IDENTITY`;
+    TRUNCATE TABLE "Inscricao", "Evento", "Usuario" RESTART IDENTITY`;
   await prisma.evento.createMany({ data: eventos });
+  for (const { senha, ...usuario } of usuarios) {
+    const senhaHash = await bcrypt.hash(senha, 10);
+    await prisma.usuario.create({ data: { ...usuario, senhaHash } });
+  }
   await prisma.inscricao.createMany({ data: inscricoes });
   console.log(
-    `Seed concluído: ${eventos.length} eventos e ${inscricoes.length} inscrições`,
+    `Seed concluído: ${eventos.length} eventos, ${usuarios.length} usuários e ${inscricoes.length} inscrições`,
   );
 }
 

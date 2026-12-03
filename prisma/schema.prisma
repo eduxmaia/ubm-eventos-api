@@ -6,6 +6,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Perfil {
+  ALUNO
+  ADMIN
+}
+
 model Evento {
   id         Int         @id @default(autoincrement())
   titulo     String
@@ -26,4 +31,13 @@ model Inscricao {
   evento   Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
 
   @@unique([eventoId, email])
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senhaHash String
+  perfil    Perfil   @default(ALUNO)
+  criadoEm  DateTime @default(now())
 }
