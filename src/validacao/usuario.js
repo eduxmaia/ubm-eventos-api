@@ -22,3 +22,12 @@ const esquemaRegistro = z.object({
 export function validarRegistro(corpo) {
   return validar(esquemaRegistro, corpo);
 }
+
+const esquemaLogin = z.object({
+  email,
+  senha: z.string({ error: "obrigatória" }).min(1, "obrigatória"),
+});
+
+export function validarLogin(corpo) {
+  return validar(esquemaLogin, corpo);
+}

@@ -9,6 +9,7 @@ import {
 import { validarEvento } from "../validacao/evento.js";
 import { criarInscricao, listarInscricoes } from "../data/inscricoes.js";
 import { validarInscricao } from "../validacao/inscricao.js";
+import { autenticar, autorizar } from "../middlewares/autenticacao.js";
 
 const router = Router();
 
@@ -35,7 +36,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", autenticar, autorizar("ADMIN"), async (req, res) => {
   const { erros, dados } = validarEvento(req.body);
   if (erros.length > 0) {
     return res
@@ -51,7 +52,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", autenticar, autorizar("ADMIN"), async (req, res) => {
   const { erros, dados } = validarEvento(req.body);
   if (erros.length > 0) {
     return res
@@ -71,7 +72,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", autenticar, autorizar("ADMIN"), async (req, res) => {
   try {
     const evento = await excluirEvento(Number(req.params.id));
     if (!evento) {
