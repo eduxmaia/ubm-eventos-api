@@ -1,6 +1,6 @@
 import { prisma } from "./prisma.js";
 
-export async function criarInscricao(eventoId, dados) {
+export async function criarInscricao(eventoId, usuarioId) {
   if (!Number.isInteger(eventoId)) return { situacao: "evento-inexistente" };
 
   try {
@@ -13,12 +13,13 @@ export async function criarInscricao(eventoId, dados) {
       if (inscritos >= linhas[0].vagas) return { situacao: "esgotado" };
 
       const inscricao = await tx.inscricao.create({
-        data: { ...dados, eventoId },
+        data: { eventoId, usuarioId },
       });
       return { situacao: "criada", inscricao };
     });
   } catch (erro) {
     if (erro.code === "P2002") return { situacao: "duplicada" };
+    if (erro.code === "P2003") return { situacao: "usuario-inexistente" };
     throw erro;
   }
 }
@@ -30,9 +31,14 @@ export async function listarInscricoes(eventoId) {
     select: { id: true },
   });
   if (!evento) return null;
-  return await prisma.inscricao.findMany({
+  const inscricoes = await prisma.inscricao.findMany({
     where: { eventoId },
-    select: { id: true, nome: true, criadaEm: true },
+    select: { id: true, criadaEm: true, usuario: { select: { nome: true } } },
     orderBy: [{ criadaEm: "asc" }, { id: "asc" }],
   });
+  return inscricoes.map((inscricao) => ({
+    id: inscricao.id,
+    nome: inscricao.usuario.nome,
+    criadaEm: inscricao.criadaEm,
+  }));
 }

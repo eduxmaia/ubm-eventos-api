@@ -59,9 +59,9 @@ const eventos = [
 ];
 
 const inscricoes = [
-  { nome: "Ana Souza", email: "ana.souza@exemplo.com", eventoId: 2 },
-  { nome: "Bruno Lima", email: "bruno.lima@exemplo.com", eventoId: 2 },
-  { nome: "Carla Mendes", email: "carla.mendes@exemplo.com", eventoId: 2 },
+  { usuarioId: 2, eventoId: 2 },
+  { usuarioId: 3, eventoId: 2 },
+  { usuarioId: 4, eventoId: 2 },
 ];
 
 const usuarios = [

@@ -23,21 +23,22 @@ model Evento {
 }
 
 model Inscricao {
-  id       Int      @id @default(autoincrement())
-  nome     String
-  email    String
-  criadaEm DateTime @default(now())
-  eventoId Int
-  evento   Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  id        Int      @id @default(autoincrement())
+  criadaEm  DateTime @default(now())
+  eventoId  Int
+  usuarioId Int
+  evento    Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
-  @@unique([eventoId, email])
+  @@unique([eventoId, usuarioId])
 }
 
 model Usuario {
-  id        Int      @id @default(autoincrement())
+  id        Int         @id @default(autoincrement())
   nome      String
-  email     String   @unique
+  email     String      @unique
   senhaHash String
-  perfil    Perfil   @default(ALUNO)
-  criadoEm  DateTime @default(now())
+  perfil    Perfil      @default(ALUNO)
+  criadoEm  DateTime    @default(now())
+  inscricoes Inscricao[]
 }

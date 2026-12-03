@@ -8,7 +8,6 @@ import {
 } from "../data/eventos.js";
 import { validarEvento } from "../validacao/evento.js";
 import { criarInscricao, listarInscricoes } from "../data/inscricoes.js";
-import { validarInscricao } from "../validacao/inscricao.js";
 import { autenticar, autorizar } from "../middlewares/autenticacao.js";
 
 const router = Router();
@@ -85,26 +84,26 @@ router.delete("/:id", autenticar, autorizar("ADMIN"), async (req, res) => {
   }
 });
 
-router.post("/:id/inscricoes", async (req, res) => {
-  const { erros, dados } = validarInscricao(req.body);
-  if (erros.length > 0) {
-    return res
-      .status(400)
-      .json({ erro: "Dados inválidos", detalhes: erros });
-  }
+router.post("/:id/inscricoes", autenticar, async (req, res) => {
   try {
-    const resultado = await criarInscricao(Number(req.params.id), dados);
+    const resultado = await criarInscricao(
+      Number(req.params.id),
+      req.usuario.id,
+    );
 
     if (resultado.situacao === "evento-inexistente") {
       return res.status(404).json({ erro: "Evento não encontrado" });
+    }
+    if (resultado.situacao === "usuario-inexistente") {
+      return res
+        .status(401)
+        .json({ erro: "Sessão inválida ou expirada: faça login novamente" });
     }
     if (resultado.situacao === "esgotado") {
       return res.status(409).json({ erro: "Vagas esgotadas para este evento" });
     }
     if (resultado.situacao === "duplicada") {
-      return res
-        .status(409)
-        .json({ erro: "Este e-mail já está inscrito neste evento" });
+      return res.status(409).json({ erro: "Você já está inscrito neste evento" });
     }
     res.status(201).json(resultado.inscricao);
   } catch (erro) {
