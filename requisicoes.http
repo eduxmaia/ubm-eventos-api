@@ -202,6 +202,20 @@ Authorization: Bearer {{tokenAdmin}}
   "vagas": 2
 }
 
+### ===== DESAFIO (Aula 11): minhas inscrições =====
+
+### As inscrições da Ana -> 200 com o Workshop de React
+GET {{api}}/me/inscricoes
+Authorization: Bearer {{tokenAna}}
+
+### O administrador não tem inscrições -> 200 com []
+GET {{api}}/me/inscricoes
+Authorization: Bearer {{tokenAdmin}}
+
+### Sem token -> 401
+GET {{api}}/me/inscricoes
+
+
 
 
 

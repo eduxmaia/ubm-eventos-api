@@ -42,3 +42,15 @@ export async function listarInscricoes(eventoId) {
     criadaEm: inscricao.criadaEm,
   }));
 }
+
+export async function listarMinhasInscricoes(usuarioId) {
+  return prisma.inscricao.findMany({
+    where: { usuarioId },
+    select: {
+      id: true,
+      criadaEm: true,
+      evento: { select: { id: true, titulo: true, data: true, local: true } },
+    },
+    orderBy: [{ criadaEm: "asc" }, { id: "asc" }],
+  });
+}
