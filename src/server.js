@@ -1,4 +1,5 @@
 import express from "express";
+import eventosRoutes from "./routes/eventos.routes.js";
 
 const app = express();
 const PORTA = 3001;
@@ -6,6 +7,8 @@ const PORTA = 3001;
 app.get("/", (req, res) => {
   res.json({ mensagem: "UBM Eventos API no ar" });
 });
+
+app.use("/eventos", eventosRoutes);
 
 app.listen(PORTA, () => {
   console.log(`API rodando em http://localhost:${PORTA}`);
