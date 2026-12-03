@@ -7,11 +7,23 @@ datasource db {
 }
 
 model Evento {
-  id     Int    @id @default(autoincrement())
-  titulo String
-  tipo   String
-  data   String
-  local  String
-  vagas  Int
-  descricao String?
+  id         Int         @id @default(autoincrement())
+  titulo     String
+  tipo       String
+  data       String
+  local      String
+  vagas      Int
+  descricao  String?
+  inscricoes Inscricao[]
+}
+
+model Inscricao {
+  id       Int      @id @default(autoincrement())
+  nome     String
+  email    String
+  criadaEm DateTime @default(now())
+  eventoId Int
+  evento   Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+
+  @@unique([eventoId, email])
 }

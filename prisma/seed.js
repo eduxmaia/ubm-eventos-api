@@ -57,12 +57,20 @@ const eventos = [
   },
 ];
 
+const inscricoes = [
+  { nome: "Ana Souza", email: "ana.souza@exemplo.com", eventoId: 2 },
+  { nome: "Bruno Lima", email: "bruno.lima@exemplo.com", eventoId: 2 },
+  { nome: "Carla Mendes", email: "carla.mendes@exemplo.com", eventoId: 2 },
+];
+
 async function main() {
-  await prisma.$executeRaw`TRUNCATE TABLE "Evento" RESTART IDENTITY`;
-
+  await prisma.$executeRaw`
+    TRUNCATE TABLE "Inscricao", "Evento" RESTART IDENTITY`;
   await prisma.evento.createMany({ data: eventos });
-
-  console.log(`Seed concluído: ${eventos.length} eventos`);
+  await prisma.inscricao.createMany({ data: inscricoes });
+  console.log(
+    `Seed concluído: ${eventos.length} eventos e ${inscricoes.length} inscrições`,
+  );
 }
 
 main().finally(() => prisma.$disconnect());

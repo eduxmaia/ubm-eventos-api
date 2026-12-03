@@ -11,7 +11,17 @@ export async function listarEventos(busca) {
 
 export async function buscarEventoPorId(id) {
   if (!Number.isInteger(id)) return null;
-  return prisma.evento.findUnique({ where: { id } });
+  const evento = await prisma.evento.findUnique({
+    where: { id },
+    include: { _count: { select: { inscricoes: true } } },
+  });
+  if (!evento) return null;
+  const { _count, ...dados } = evento;
+  return {
+    ...dados,
+    inscritos: _count.inscricoes,
+    vagasRestantes: dados.vagas - _count.inscricoes,
+  };
 }
 
 export async function criarEvento(dados) {
